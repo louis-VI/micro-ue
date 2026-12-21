@@ -44,7 +44,10 @@ fn built_in_level_is_a_complete_run_and_gun_space() {
         EntityKind::Checkpoint,
         EntityKind::Boss,
     ] {
-        assert!(scene.entities.iter().any(|entity| entity.kind == expected), "missing {expected:?}");
+        assert!(
+            scene.entities.iter().any(|entity| entity.kind == expected),
+            "missing {expected:?}"
+        );
     }
     assert!(scene.tile_map.tiles.contains(&Tile::Solid));
     assert!(scene.tile_map.tiles.contains(&Tile::OneWay));

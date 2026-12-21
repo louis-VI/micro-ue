@@ -33,7 +33,9 @@ impl TileMap {
         if x < 0 || y < 0 || x >= self.width as isize || y >= self.height as isize {
             return None;
         }
-        self.tiles.get(y as usize * self.width + x as usize).copied()
+        self.tiles
+            .get(y as usize * self.width + x as usize)
+            .copied()
     }
 
     pub fn set(&mut self, x: usize, y: usize, tile: Tile) -> bool {
@@ -104,7 +106,10 @@ impl Scene {
         }
         let expected = self.tile_map.width.saturating_mul(self.tile_map.height);
         if self.tile_map.tiles.len() != expected {
-            errors.push(format!("tile count must be {expected}, got {}", self.tile_map.tiles.len()));
+            errors.push(format!(
+                "tile count must be {expected}, got {}",
+                self.tile_map.tiles.len()
+            ));
         }
 
         let mut ids = HashSet::new();
@@ -123,13 +128,22 @@ impl Scene {
                 || entity.size.x <= 0.0
                 || entity.size.y <= 0.0
             {
-                errors.push(format!("entity {} must have finite position and positive size", entity.id));
+                errors.push(format!(
+                    "entity {} must have finite position and positive size",
+                    entity.id
+                ));
             }
         }
         if player_count != 1 {
-            errors.push(format!("scene requires exactly one player, got {player_count}"));
+            errors.push(format!(
+                "scene requires exactly one player, got {player_count}"
+            ));
         }
 
-        if errors.is_empty() { Ok(()) } else { Err(errors) }
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(errors)
+        }
     }
 }

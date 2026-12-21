@@ -36,7 +36,14 @@ pub fn steel_breakout_level() -> Scene {
     fill(&mut map, 110, 13, 2, 1, Tile::Hazard);
 
     let ground_y = 14.0 * 32.0;
-    let mut entities = vec![EntityDef::new(1, EntityKind::Player, 96.0, ground_y - 46.0, 26.0, 46.0)];
+    let mut entities = vec![EntityDef::new(
+        1,
+        EntityKind::Player,
+        96.0,
+        ground_y - 46.0,
+        26.0,
+        46.0,
+    )];
     for (index, tile_x) in [26, 43, 62, 91, 121, 153].into_iter().enumerate() {
         entities.push(EntityDef::new(
             10 + index as u32,
@@ -67,10 +74,38 @@ pub fn steel_breakout_level() -> Scene {
             28.0,
         ));
     }
-    entities.push(EntityDef::new(90, EntityKind::SpreadPickup, 41.0 * 32.0, 9.0 * 32.0, 26.0, 26.0));
-    entities.push(EntityDef::new(91, EntityKind::HealthPickup, 120.0 * 32.0, 11.0 * 32.0, 26.0, 26.0));
-    entities.push(EntityDef::new(100, EntityKind::Checkpoint, 141.0 * 32.0, ground_y - 76.0, 32.0, 76.0));
-    entities.push(EntityDef::new(200, EntityKind::Boss, 205.0 * 32.0, ground_y - 112.0, 96.0, 112.0));
+    entities.push(EntityDef::new(
+        90,
+        EntityKind::SpreadPickup,
+        41.0 * 32.0,
+        9.0 * 32.0,
+        26.0,
+        26.0,
+    ));
+    entities.push(EntityDef::new(
+        91,
+        EntityKind::HealthPickup,
+        120.0 * 32.0,
+        11.0 * 32.0,
+        26.0,
+        26.0,
+    ));
+    entities.push(EntityDef::new(
+        100,
+        EntityKind::Checkpoint,
+        141.0 * 32.0,
+        ground_y - 76.0,
+        32.0,
+        76.0,
+    ));
+    entities.push(EntityDef::new(
+        200,
+        EntityKind::Boss,
+        205.0 * 32.0,
+        ground_y - 112.0,
+        96.0,
+        112.0,
+    ));
 
     Scene {
         name: "Steel Breakout".into(),
