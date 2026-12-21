@@ -97,7 +97,10 @@ impl EntityState {
     }
 
     pub fn is_enemy(&self) -> bool {
-        matches!(self.kind, EntityKind::Soldier | EntityKind::Turret | EntityKind::Drone | EntityKind::Boss)
+        matches!(
+            self.kind,
+            EntityKind::Soldier | EntityKind::Turret | EntityKind::Drone | EntityKind::Boss
+        )
     }
 }
 
@@ -119,4 +122,3 @@ pub struct GameEvent {
     pub kind: GameEventKind,
     pub position: Vec2,
 }
-

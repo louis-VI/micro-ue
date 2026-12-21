@@ -115,12 +115,24 @@ impl World {
         })
     }
 
-    pub fn player(&self) -> &PlayerState { &self.player }
-    pub fn scene(&self) -> &crate::Scene { &self.scene }
-    pub fn entities(&self) -> &[EntityState] { &self.entities }
-    pub fn projectiles(&self) -> &[Projectile] { &self.projectiles }
-    pub fn mode(&self) -> GameMode { self.mode }
-    pub fn score(&self) -> u32 { self.score }
+    pub fn player(&self) -> &PlayerState {
+        &self.player
+    }
+    pub fn scene(&self) -> &crate::Scene {
+        &self.scene
+    }
+    pub fn entities(&self) -> &[EntityState] {
+        &self.entities
+    }
+    pub fn projectiles(&self) -> &[Projectile] {
+        &self.projectiles
+    }
+    pub fn mode(&self) -> GameMode {
+        self.mode
+    }
+    pub fn score(&self) -> u32 {
+        self.score
+    }
 
     pub fn reset(&mut self) {
         let deaths = self.player.deaths;
@@ -157,7 +169,10 @@ impl World {
             0.0,
         );
         if collision.hazard || self.player.position.y > self.scene.tile_map.pixel_height() + 64.0 {
-            self.events.push(GameEvent { kind: GameEventKind::PlayerDied, position: self.player.position });
+            self.events.push(GameEvent {
+                kind: GameEventKind::PlayerDied,
+                position: self.player.position,
+            });
             self.respawn();
         }
 
@@ -189,10 +204,22 @@ impl World {
         let direction = i8::from(input.right) - i8::from(input.left);
         if direction != 0 {
             self.player.facing = direction;
-            let acceleration = if self.player.grounded { GROUND_ACCEL } else { AIR_ACCEL };
-            self.player.velocity.x = approach(self.player.velocity.x, direction as f32 * RUN_SPEED, acceleration * FIXED_DT);
+            let acceleration = if self.player.grounded {
+                GROUND_ACCEL
+            } else {
+                AIR_ACCEL
+            };
+            self.player.velocity.x = approach(
+                self.player.velocity.x,
+                direction as f32 * RUN_SPEED,
+                acceleration * FIXED_DT,
+            );
         } else {
-            let acceleration = if self.player.grounded { GROUND_ACCEL } else { AIR_ACCEL * 0.25 };
+            let acceleration = if self.player.grounded {
+                GROUND_ACCEL
+            } else {
+                AIR_ACCEL * 0.25
+            };
             self.player.velocity.x = approach(self.player.velocity.x, 0.0, acceleration * FIXED_DT);
         }
         self.player.crouching = input.down && self.player.grounded;
@@ -218,7 +245,9 @@ impl World {
 
     fn fire_player(&mut self, input: InputFrame) {
         let mut direction = aim_direction(input, self.player.facing, self.player.grounded);
-        if direction.length_squared() == 0.0 { direction = Vec2::new(self.player.facing as f32, 0.0); }
+        if direction.length_squared() == 0.0 {
+            direction = Vec2::new(self.player.facing as f32, 0.0);
+        }
         let origin = Vec2::new(
             self.player.position.x + self.player.size.x * 0.5,
             self.player.position.y + self.player.size.y * 0.42,
@@ -231,21 +260,33 @@ impl World {
             WeaponKind::Spread => {
                 for angle in [-0.24, 0.0, 0.24] {
                     let rotated = rotate(direction, angle);
-                    self.spawn_projectile(ProjectileOwner::Player, origin, scale(rotated, 650.0), 1);
+                    self.spawn_projectile(
+                        ProjectileOwner::Player,
+                        origin,
+                        scale(rotated, 650.0),
+                        1,
+                    );
                 }
                 self.player.spread_ammo = self.player.spread_ammo.saturating_sub(1);
-                if self.player.spread_ammo == 0 { self.player.weapon = WeaponKind::Rifle; }
+                if self.player.spread_ammo == 0 {
+                    self.player.weapon = WeaponKind::Rifle;
+                }
                 self.player.fire_cooldown = 13;
             }
         }
-        self.events.push(GameEvent { kind: GameEventKind::Shot, position: origin });
+        self.events.push(GameEvent {
+            kind: GameEventKind::Shot,
+            position: origin,
+        });
     }
 
     fn update_entities(&mut self) {
         let player_center = center(self.player.position, self.player.size);
         let mut shots = Vec::new();
         for entity in &mut self.entities {
-            if !entity.active { continue; }
+            if !entity.active {
+                continue;
+            }
             entity.cooldown_ticks = entity.cooldown_ticks.saturating_sub(1);
             let entity_center = center(entity.position, entity.size);
             let dx = player_center.x - entity_center.x;
@@ -265,8 +306,15 @@ impl World {
                         }
                         entity.velocity.x = entity.facing as f32 * 38.0;
                     }
-                    entity.velocity.y = (entity.velocity.y + GRAVITY * FIXED_DT).min(MAX_FALL_SPEED);
-                    let collision = crate::physics::integrate_actor(&self.scene.tile_map, entity.position, entity.size, entity.velocity, FIXED_DT);
+                    entity.velocity.y =
+                        (entity.velocity.y + GRAVITY * FIXED_DT).min(MAX_FALL_SPEED);
+                    let collision = crate::physics::integrate_actor(
+                        &self.scene.tile_map,
+                        entity.position,
+                        entity.size,
+                        entity.velocity,
+                        FIXED_DT,
+                    );
                     entity.position = collision.position;
                     entity.velocity = collision.velocity;
                 }
@@ -287,34 +335,60 @@ impl World {
                     }
                 }
                 EntityKind::Boss => {
-                    if entity.boss_phase == BossPhase::Dormant && player_center.x + 480.0 >= entity.position.x {
+                    if entity.boss_phase == BossPhase::Dormant
+                        && player_center.x + 480.0 >= entity.position.x
+                    {
                         entity.boss_phase = BossPhase::PhaseOne;
                         entity.cooldown_ticks = 50;
-                        self.events.push(GameEvent { kind: GameEventKind::BossActivated, position: entity.position });
+                        self.events.push(GameEvent {
+                            kind: GameEventKind::BossActivated,
+                            position: entity.position,
+                        });
                     }
                     if matches!(entity.boss_phase, BossPhase::PhaseOne | BossPhase::PhaseTwo) {
-                        entity.boss_phase = if entity.health <= entity.max_health / 2 { BossPhase::PhaseTwo } else { BossPhase::PhaseOne };
+                        entity.boss_phase = if entity.health <= entity.max_health / 2 {
+                            BossPhase::PhaseTwo
+                        } else {
+                            BossPhase::PhaseOne
+                        };
                         if entity.telegraph_ticks > 0 {
                             entity.telegraph_ticks -= 1;
                             if entity.telegraph_ticks == 0 {
-                                let speed = if entity.boss_phase == BossPhase::PhaseTwo { 320.0 } else { 270.0 };
+                                let speed = if entity.boss_phase == BossPhase::PhaseTwo {
+                                    320.0
+                                } else {
+                                    270.0
+                                };
                                 if entity.attack_pattern % 2 == 0 {
                                     let base = normalized(Vec2::new(dx, dy));
                                     for angle in [-0.16, 0.0, 0.16] {
                                         shots.push((entity_center, rotate(base, angle), speed));
                                     }
                                 } else {
-                                    let count = if entity.boss_phase == BossPhase::PhaseTwo { 12 } else { 8 };
+                                    let count = if entity.boss_phase == BossPhase::PhaseTwo {
+                                        12
+                                    } else {
+                                        8
+                                    };
                                     for index in 0..count {
-                                        let angle = index as f32 * std::f32::consts::TAU / count as f32;
-                                        shots.push((entity_center, Vec2::new(angle.cos(), angle.sin()), speed * 0.8));
+                                        let angle =
+                                            index as f32 * std::f32::consts::TAU / count as f32;
+                                        shots.push((
+                                            entity_center,
+                                            Vec2::new(angle.cos(), angle.sin()),
+                                            speed * 0.8,
+                                        ));
                                     }
                                 }
                                 entity.attack_pattern += 1;
                             }
                         } else if entity.cooldown_ticks == 0 {
                             entity.telegraph_ticks = 30;
-                            entity.cooldown_ticks = if entity.boss_phase == BossPhase::PhaseTwo { 82 } else { 120 };
+                            entity.cooldown_ticks = if entity.boss_phase == BossPhase::PhaseTwo {
+                                82
+                            } else {
+                                120
+                            };
                         }
                     }
                 }
@@ -352,16 +426,23 @@ impl World {
         let player_bounds = bounds(self.player.position, self.player.size);
         let mut player_damage = 0;
         for projectile in &mut self.projectiles {
-            if projectile.dead { continue; }
+            if projectile.dead {
+                continue;
+            }
             let projectile_bounds = bounds(projectile.position, projectile.size);
             match projectile.owner {
                 ProjectileOwner::Player => {
                     for entity in &mut self.entities {
-                        if !entity.active || !entity.is_enemy() { continue; }
+                        if !entity.active || !entity.is_enemy() {
+                            continue;
+                        }
                         if projectile_bounds.intersects(bounds(entity.position, entity.size)) {
                             projectile.dead = true;
                             entity.health = entity.health.saturating_sub(projectile.damage as u16);
-                            self.events.push(GameEvent { kind: GameEventKind::Hit, position: projectile.position });
+                            self.events.push(GameEvent {
+                                kind: GameEventKind::Hit,
+                                position: projectile.position,
+                            });
                             if entity.health == 0 {
                                 entity.active = false;
                                 self.score += match entity.kind {
@@ -371,11 +452,17 @@ impl World {
                                     EntityKind::Boss => 2000,
                                     _ => 0,
                                 };
-                                self.events.push(GameEvent { kind: GameEventKind::Explosion, position: entity.position });
+                                self.events.push(GameEvent {
+                                    kind: GameEventKind::Explosion,
+                                    position: entity.position,
+                                });
                                 if entity.kind == EntityKind::Boss {
                                     entity.boss_phase = BossPhase::Defeated;
                                     self.mode = GameMode::Won;
-                                    self.events.push(GameEvent { kind: GameEventKind::Victory, position: entity.position });
+                                    self.events.push(GameEvent {
+                                        kind: GameEventKind::Victory,
+                                        position: entity.position,
+                                    });
                                 }
                             }
                             break;
@@ -390,7 +477,9 @@ impl World {
                 }
             }
         }
-        if player_damage > 0 { self.damage_player(player_damage); }
+        if player_damage > 0 {
+            self.damage_player(player_damage);
+        }
         self.projectiles.retain(|projectile| !projectile.dead);
     }
 
@@ -400,23 +489,39 @@ impl World {
         let mut spread_pickup = false;
         let mut health_pickup = false;
         for entity in &mut self.entities {
-            if !entity.active || !player_bounds.intersects(bounds(entity.position, entity.size)) { continue; }
+            if !entity.active || !player_bounds.intersects(bounds(entity.position, entity.size)) {
+                continue;
+            }
             match entity.kind {
-                EntityKind::Soldier | EntityKind::Turret | EntityKind::Drone | EntityKind::Boss => contact_damage = true,
+                EntityKind::Soldier | EntityKind::Turret | EntityKind::Drone | EntityKind::Boss => {
+                    contact_damage = true
+                }
                 EntityKind::SpreadPickup => {
                     entity.active = false;
                     spread_pickup = true;
-                    self.events.push(GameEvent { kind: GameEventKind::Pickup, position: entity.position });
+                    self.events.push(GameEvent {
+                        kind: GameEventKind::Pickup,
+                        position: entity.position,
+                    });
                 }
                 EntityKind::HealthPickup => {
                     entity.active = false;
                     health_pickup = true;
-                    self.events.push(GameEvent { kind: GameEventKind::Pickup, position: entity.position });
+                    self.events.push(GameEvent {
+                        kind: GameEventKind::Pickup,
+                        position: entity.position,
+                    });
                 }
                 EntityKind::Checkpoint if !entity.activated => {
                     entity.activated = true;
-                    self.player_spawn = Vec2::new(entity.position.x, entity.position.y + entity.size.y - self.player.size.y);
-                    self.events.push(GameEvent { kind: GameEventKind::Checkpoint, position: entity.position });
+                    self.player_spawn = Vec2::new(
+                        entity.position.x,
+                        entity.position.y + entity.size.y - self.player.size.y,
+                    );
+                    self.events.push(GameEvent {
+                        kind: GameEventKind::Checkpoint,
+                        position: entity.position,
+                    });
                 }
                 _ => {}
             }
@@ -425,17 +530,29 @@ impl World {
             self.player.weapon = WeaponKind::Spread;
             self.player.spread_ammo = 36;
         }
-        if health_pickup { self.player.health = 3; }
-        if contact_damage { self.damage_player(1); }
+        if health_pickup {
+            self.player.health = 3;
+        }
+        if contact_damage {
+            self.damage_player(1);
+        }
     }
 
     fn damage_player(&mut self, amount: u8) {
-        if self.player.invulnerability_ticks > 0 || self.mode == GameMode::Won { return; }
+        if self.player.invulnerability_ticks > 0 || self.mode == GameMode::Won {
+            return;
+        }
         self.player.health = self.player.health.saturating_sub(amount);
         self.player.invulnerability_ticks = 90;
-        self.events.push(GameEvent { kind: GameEventKind::Hit, position: self.player.position });
+        self.events.push(GameEvent {
+            kind: GameEventKind::Hit,
+            position: self.player.position,
+        });
         if self.player.health == 0 {
-            self.events.push(GameEvent { kind: GameEventKind::PlayerDied, position: self.player.position });
+            self.events.push(GameEvent {
+                kind: GameEventKind::PlayerDied,
+                position: self.player.position,
+            });
             self.respawn();
         }
     }
@@ -451,11 +568,20 @@ impl World {
         self.player.spread_ammo = 0;
         self.player.invulnerability_ticks = 90;
         self.player.deaths += 1;
-        self.projectiles.retain(|projectile| projectile.owner == ProjectileOwner::Player);
+        self.projectiles
+            .retain(|projectile| projectile.owner == ProjectileOwner::Player);
     }
 
-    fn spawn_projectile(&mut self, owner: ProjectileOwner, position: Vec2, velocity: Vec2, damage: u8) {
-        if self.projectiles.len() >= MAX_PROJECTILES { return; }
+    fn spawn_projectile(
+        &mut self,
+        owner: ProjectileOwner,
+        position: Vec2,
+        velocity: Vec2,
+        damage: u8,
+    ) {
+        if self.projectiles.len() >= MAX_PROJECTILES {
+            return;
+        }
         self.projectiles.push(Projectile {
             id: self.next_projectile_id,
             position,
@@ -476,7 +602,12 @@ impl World {
             score: self.score,
             player: self.player.clone(),
             entities: self.entities.clone(),
-            projectiles: self.projectiles.iter().filter(|projectile| !projectile.dead).cloned().collect(),
+            projectiles: self
+                .projectiles
+                .iter()
+                .filter(|projectile| !projectile.dead)
+                .cloned()
+                .collect(),
             events: self.events.clone(),
             world_width: self.scene.tile_map.pixel_width(),
             world_height: self.scene.tile_map.pixel_height(),
@@ -484,23 +615,51 @@ impl World {
     }
 }
 
-fn bounds(position: Vec2, size: Vec2) -> Aabb { Aabb::from_xywh(position.x, position.y, size.x, size.y) }
-fn center(position: Vec2, size: Vec2) -> Vec2 { Vec2::new(position.x + size.x * 0.5, position.y + size.y * 0.5) }
-fn scale(vector: Vec2, scalar: f32) -> Vec2 { Vec2::new(vector.x * scalar, vector.y * scalar) }
+fn bounds(position: Vec2, size: Vec2) -> Aabb {
+    Aabb::from_xywh(position.x, position.y, size.x, size.y)
+}
+fn center(position: Vec2, size: Vec2) -> Vec2 {
+    Vec2::new(position.x + size.x * 0.5, position.y + size.y * 0.5)
+}
+fn scale(vector: Vec2, scalar: f32) -> Vec2 {
+    Vec2::new(vector.x * scalar, vector.y * scalar)
+}
 fn normalized(vector: Vec2) -> Vec2 {
     let length = vector.length_squared().sqrt();
-    if length <= f32::EPSILON { Vec2::new(-1.0, 0.0) } else { scale(vector, 1.0 / length) }
+    if length <= f32::EPSILON {
+        Vec2::new(-1.0, 0.0)
+    } else {
+        scale(vector, 1.0 / length)
+    }
 }
 fn rotate(vector: Vec2, angle: f32) -> Vec2 {
-    Vec2::new(vector.x * angle.cos() - vector.y * angle.sin(), vector.x * angle.sin() + vector.y * angle.cos())
+    Vec2::new(
+        vector.x * angle.cos() - vector.y * angle.sin(),
+        vector.x * angle.sin() + vector.y * angle.cos(),
+    )
 }
 fn aim_direction(input: InputFrame, facing: i8, grounded: bool) -> Vec2 {
     let horizontal = i8::from(input.right) - i8::from(input.left);
-    let x = if horizontal != 0 { horizontal as f32 } else if input.up || (input.down && !grounded) { 0.0 } else { facing as f32 };
-    let y = if input.up { -1.0 } else if input.down && !grounded { 1.0 } else { 0.0 };
+    let x = if horizontal != 0 {
+        horizontal as f32
+    } else if input.up || (input.down && !grounded) {
+        0.0
+    } else {
+        facing as f32
+    };
+    let y = if input.up {
+        -1.0
+    } else if input.down && !grounded {
+        1.0
+    } else {
+        0.0
+    };
     normalized(Vec2::new(x, y))
 }
 fn approach(value: f32, target: f32, amount: f32) -> f32 {
-    if value < target { (value + amount).min(target) } else { (value - amount).max(target) }
+    if value < target {
+        (value + amount).min(target)
+    } else {
+        (value - amount).max(target)
+    }
 }
-

@@ -6,3 +6,5 @@
 /web/test-results
 *.user
 .DS_Store
+/test-results/
+/web/artifacts/exported/
