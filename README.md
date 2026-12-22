@@ -1,4 +1,12 @@
-# Micro UE — Steel Breakout
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/micro-ue-logo-dark.svg" />
+    <img src="docs/assets/micro-ue-logo.svg" alt="Micro UE — Rust Game Engine" width="440" />
+  </picture>
+
+  <h1>Micro UE — Steel Breakout</h1>
+  <p><strong>Rust · WebAssembly · TypeScript · MIT License</strong></p>
+</div>
 
 一个用 **Rust + WebAssembly + TypeScript** 从零实现的微型 2D 游戏引擎，以及用它制作的原创横版 run-and-gun 游戏 **Steel Breakout（钢铁突围）**。参考 Unreal 的 Scene / Actor / World / Pawn 思路，但不包含 Unreal 源码或任何商业游戏素材。
 
@@ -98,3 +106,8 @@ web/e2e        Chromium 端到端验收
 ## 当前边界
 
 这是一个可扩展的 2D 微型引擎，不是完整 Unreal 复刻。目前目标是桌面键鼠和 Canvas 2D；尚未提供 3D、多人网络、蓝图可视化脚本、移动端触控或资源市场。关卡编辑器修改地形和 Actor，敌人属性与武器数值仍由 Rust 规则定义。
+
+
+## 开源许可
+
+项目代码、原创 Logo 与程序化游戏素材均以 [MIT License](LICENSE) 发布，可以自由使用、修改和再分发。矢量品牌资源位于 `docs/assets/`，支持 GitHub 明暗主题。

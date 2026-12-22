@@ -11,7 +11,7 @@ export async function exportStaticGame(scene: unknown, notify:(message:string)=>
   if(!manifestResponse.ok)throw new Error('未找到构建清单。请先运行 npm run build，再通过构建版本导出。');
   const manifest=await manifestResponse.json() as Record<string,ManifestChunk>;
   const entry=manifest['player.html'];if(!entry)throw new Error('构建清单缺少 player.html');
-  const files=new Map<string,Uint8Array>();const paths=new Set<string>(['player.html',entry.file,'wasm/micro_ue_wasm.js','wasm/micro_ue_wasm_bg.wasm']);
+  const files=new Map<string,Uint8Array>();const paths=new Set<string>(['player.html',entry.file,'favicon.svg','wasm/micro_ue_wasm.js','wasm/micro_ue_wasm_bg.wasm']);
   for(const chunk of Object.values(manifest)){for(const css of chunk.css??[])paths.add(css);}
   for(const imported of entry.imports??[])paths.add(manifest[imported].file);
   for(const path of paths){const response=await fetch(new URL(path,base));if(!response.ok)throw new Error(`导出资源读取失败: ${path}`);files.set(path,new Uint8Array(await response.arrayBuffer()));}
