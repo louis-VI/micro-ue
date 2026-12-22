@@ -6,6 +6,7 @@
 
   <h1>Micro UE — Steel Breakout</h1>
   <p><strong>Rust · WebAssembly · TypeScript · MIT License</strong></p>
+  <p><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 </div>
 
 一个用 **Rust + WebAssembly + TypeScript** 从零实现的微型 2D 游戏引擎，以及用它制作的原创横版 run-and-gun 游戏 **Steel Breakout（钢铁突围）**。参考 Unreal 的 Scene / Actor / World / Pawn 思路，但不包含 Unreal 源码或任何商业游戏素材。
@@ -42,7 +43,8 @@
 要求：Rust stable、`wasm32-unknown-unknown` target、`wasm-bindgen-cli 0.2.130`、Node.js 20+。
 
 ```powershell
-cd D:\AIDev\micro_ue
+git clone https://github.com/louis-VI/micro-ue.git
+cd micro-ue
 $env:PATH="$env:USERPROFILE\.cargo\bin;$env:PATH"
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
